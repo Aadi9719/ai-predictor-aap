@@ -516,9 +516,9 @@ async function trainAIModel(
         );
 
         ys = tf.tensor1d(
-            targets.map(Number),
-            "int32"
-        );
+    targets.map(Number),
+    "float32"
+);
 
         validationXs = tf.tensor2d(
             validationInputs.map(row => row.map(Number)),
@@ -527,9 +527,9 @@ async function trainAIModel(
         );
 
         validationYs = tf.tensor1d(
-            validationTargets.map(Number),
-             "int32"
-        );
+    validationTargets.map(Number),
+    "float32"
+);
 
         // STEP 3: CHECK FINITE VALUES
 
