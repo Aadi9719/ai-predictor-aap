@@ -473,6 +473,54 @@ async function trainAIModel(
         }
     }
 
+function getValidationConfusionMatrix(model) {
+
+    let predictionTensor = null;
+
+    try {
+
+        predictionTensor = model.predict(validationXs);
+
+        const predictions =
+            predictionTensor.dataSync();
+
+        const matrix = Array.from(
+            { length: 10 },
+            () => Array(10).fill(0)
+        );
+
+        for (let i = 0; i < validationTargets.length; i++) {
+
+            const actual =
+                Number(validationTargets[i]);
+
+            let predicted = 0;
+            let highestProbability = -Infinity;
+
+            for (let j = 0; j < 10; j++) {
+
+                const probability =
+                    predictions[i * 10 + j];
+
+                if (probability > highestProbability) {
+                    highestProbability = probability;
+                    predicted = j;
+                }
+            }
+
+            matrix[actual][predicted]++;
+        }
+
+        return matrix;
+
+    } finally {
+
+        if (predictionTensor) {
+            predictionTensor.dispose();
+        }
+    }
+}
+    
     try {
 
         // STEP 1: CREATE CANDIDATE MODEL
