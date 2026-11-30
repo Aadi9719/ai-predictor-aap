@@ -673,9 +673,9 @@ async function trainAIModel(
     } catch (error) {
 
         alert(
-            "TRAINING ERROR\n\n" +
-            error.message
-        );
+    "TRAINING ERROR\n\n" +
+    (error.stack || error.message)
+);
 
         console.error(
             "trainAIModel error:",
