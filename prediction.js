@@ -678,6 +678,16 @@ alert(
             previousValidation =
                 await getValidationMetrics(previousModel);
 
+            const previousMatrix =
+    getValidationConfusionMatrix(previousModel);
+
+alert(
+    "PREVIOUS MODEL CONFUSION MATRIX\n\n" +
+    previousMatrix.map(
+        (row, i) => i + " = " + row.join(", ")
+    ).join("\n")
+);
+            
             alert(
                 "PREVIOUS MODEL VALIDATION RESULTS\n\n" +
                 "Loss = " +
