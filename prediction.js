@@ -641,6 +641,16 @@ function getValidationConfusionMatrix(model) {
         const candidateValidation =
             await getValidationMetrics(candidateModel);
 
+        const candidateMatrix =
+    getValidationConfusionMatrix(candidateModel);
+
+alert(
+    "CANDIDATE CONFUSION MATRIX\n\n" +
+    candidateMatrix.map(
+        (row, i) => i + " = " + row.join(", ")
+    ).join("\n")
+);
+        
         alert(
             "CANDIDATE VALIDATION RESULTS\n\n" +
             "Loss = " +
