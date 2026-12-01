@@ -774,6 +774,61 @@ alert(
     }
 }
 
+function getMajorityClassBaseline(targets) {
+
+    if (!Array.isArray(targets) || targets.length === 0) {
+        alert("BASELINE ERROR: Invalid targets");
+        return null;
+    }
+
+    const counts = Array(10).fill(0);
+
+    for (const value of targets) {
+
+        const number = Number(value);
+
+        if (
+            !Number.isInteger(number) ||
+            number < 0 ||
+            number > 9
+        ) {
+            alert("BASELINE ERROR: Invalid target number");
+            return null;
+        }
+
+        counts[number]++;
+    }
+
+    let majorityNumber = 0;
+
+    for (let i = 1; i < 10; i++) {
+
+        if (counts[i] > counts[majorityNumber]) {
+            majorityNumber = i;
+        }
+    }
+
+    const correct = counts[majorityNumber];
+
+    const accuracy =
+        (correct / targets.length) * 100;
+
+    alert(
+        "MAJORITY CLASS BASELINE\n\n" +
+        "Most Common Number = " + majorityNumber +
+        "\nCorrect Predictions = " + correct +
+        "\nTotal Samples = " + targets.length +
+        "\nBaseline Accuracy = " + accuracy.toFixed(2) + "%"
+    );
+
+    return {
+        majorityNumber,
+        correct,
+        total: targets.length,
+        accuracy
+    };
+}
+
 async function retrainAIModel() {
 
     alert("TEST: retrainAIModel STARTED");
