@@ -1505,7 +1505,34 @@ for (let i = 0; i < testTargets.length; i++) {
 
     confusionMatrix[actual][predicted]++;
 }
+      
+const classCounts = Array(10).fill(0);
 
+let correctPredictions = 0;
+
+for (let i = 0; i < 10; i++) {
+
+    classCounts[i] =
+        confusionMatrix[i].reduce(
+            (sum, value) => sum + value,
+            0
+        );
+
+    correctPredictions += confusionMatrix[i][i];
+}
+
+const modelAccuracy =
+    correctPredictions / testTargets.length;
+
+const majorityNumber =
+    classCounts.indexOf(Math.max(...classCounts));
+
+const majorityCorrect =
+    classCounts[majorityNumber];
+
+const baselineAccuracy =
+    majorityCorrect / testTargets.length;
+        
 console.log(
     "10-CLASS CONFUSION MATRIX:",
     confusionMatrix
@@ -1527,9 +1554,8 @@ alert(
             : [evaluation];
 
         const loss = (await tensors[0].data())[0];
-        const accuracy = tensors[1]
-            ? (await tensors[1].data())[0]
-            : NaN;
+
+        const accuracy = modelAccuracy;
 
         if (
             !Number.isFinite(loss) ||
