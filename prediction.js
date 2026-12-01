@@ -412,67 +412,71 @@ async function trainAIModel(
 
     let accepted = false;
 
-    async function getValidationMetrics(model) {
+async function getValidationMetrics(model) {
 
-        let evaluation = null;
+    let evaluation = null;
 
-        try {
+    try {
 
-            evaluation = model.evaluate(
-                validationXs,
-                validationYs,
-                {
-                    batchSize: 16,
-                    verbose: 0
-                }
-            );
+        evaluation = model.evaluate(
+            validationXs,
+            validationYs,
+            {
+                batchSize: 16,
+                verbose: 0
+            }
+        );
+
+        const tensors = Array.isArray(evaluation)
+            ? evaluation
+            : [evaluation];
+
+        if (tensors.length < 1) {
+            throw new Error("Validation loss missing.");
+        }
+
+        const lossData = await tensors[0].data();
+        const loss = Number(lossData[0]);
+
+        if (!Number.isFinite(loss)) {
+            throw new Error("Invalid validation loss.");
+        }
+
+        // Accuracy directly from confusion matrix
+        const matrix =
+            getValidationConfusionMatrix(model);
+
+        let correctPredictions = 0;
+
+        for (let i = 0; i < 10; i++) {
+            correctPredictions += matrix[i][i];
+        }
+
+        const accuracy =
+            correctPredictions / validationTargets.length;
+
+        if (!Number.isFinite(accuracy)) {
+            throw new Error("Invalid validation accuracy.");
+        }
+
+        return {
+            loss,
+            accuracy
+        };
+
+    } finally {
+
+        if (evaluation) {
 
             const tensors = Array.isArray(evaluation)
                 ? evaluation
                 : [evaluation];
 
-            if (tensors.length < 2) {
-                throw new Error(
-                    "Validation loss or accuracy missing."
-                );
-            }
-
-            const lossData =
-                await tensors[0].data();
-
-            const accuracyData =
-                await tensors[1].data();
-
-            const loss = Number(lossData[0]);
-            const accuracy = Number(accuracyData[0]);
-
-            if (
-                !Number.isFinite(loss) ||
-                !Number.isFinite(accuracy)
-            ) {
-                throw new Error(
-                    "Invalid validation metrics."
-                );
-            }
-
-            return {
-                loss,
-                accuracy
-            };
-
-        } finally {
-
-            if (evaluation) {
-
-                const tensors = Array.isArray(evaluation)
-                    ? evaluation
-                    : [evaluation];
-
-                tensors.forEach(t => t.dispose());
-            }
+            tensors.forEach(t => t.dispose());
         }
     }
-
+}
+    
 function getValidationConfusionMatrix(model) {
 
     let predictionTensor = null;
