@@ -835,7 +835,20 @@ async function retrainAIModel() {
     
     const dataset =
         buildMLTrainValidationTestSet();
+    
+if (
+    !dataset ||
+    !dataset.ready ||
+    !Array.isArray(dataset.validationTargets)
+) {
+    alert("BASELINE TEST: Validation data unavailable.");
+    return false;
+}
 
+getMajorityClassBaseline(
+    dataset.validationTargets
+);
+    
     alert(
     "DATASET CHECK\n\n" +
     "ready = " +
