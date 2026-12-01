@@ -1572,14 +1572,19 @@ alert(
 
         console.log("FINAL TEST RESULTS:", result);
 
-        alert(
-            "UNSEEN TEST RESULTS\n\n" +
-            "Samples = " + result.samples +
-            "\nTest Loss = " + loss.toFixed(4) +
-            "\nTest Accuracy = " +
-            (accuracy * 100).toFixed(2) + "%"
-        );
-
+alert(
+    "TEST MODEL VS BASELINE\n\n" +
+    "Samples = " + result.samples +
+    "\nModel Correct = " + correctPredictions +
+    "\nModel Accuracy = " +
+    (modelAccuracy * 100).toFixed(2) + "%" +
+    "\n\nMajority Number = " + majorityNumber +
+    "\nBaseline Correct = " + majorityCorrect +
+    "\nBaseline Accuracy = " +
+    (baselineAccuracy * 100).toFixed(2) + "%" +
+    "\n\nTest Loss = " + loss.toFixed(4)
+);
+        
         return result;
 
     } catch (error) {
