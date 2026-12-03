@@ -713,6 +713,24 @@ alert(
             );
         }
 
+        alert(
+    "MODEL COMPARISON\n\n" +
+    "Previous Loss = " +
+    previousValidation.loss.toFixed(6) +
+    "\nCandidate Loss = " +
+    candidateValidation.loss.toFixed(6) +
+    "\nDifference = " +
+    (
+        candidateValidation.loss -
+        previousValidation.loss
+    ).toFixed(6) +
+    "\n\nPrevious Accuracy = " +
+    (previousValidation.accuracy * 100).toFixed(2) +
+    "%\nCandidate Accuracy = " +
+    (candidateValidation.accuracy * 100).toFixed(2) +
+    "%"
+);
+
         // STEP 8: MODEL SELECTION
 
         if (
