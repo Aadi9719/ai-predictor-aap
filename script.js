@@ -170,21 +170,63 @@ document.addEventListener(
                     // VALIDATE PREDICTION
                     // =================================
 
-  if (
+if (
     prediction === null ||
     prediction === undefined ||
     !Number.isInteger(Number(prediction)) ||
     Number(prediction) < 0 ||
     Number(prediction) > 9
 ) {
-    alert(
-        "AI Prediction available nahi hai."
-    );
 
     pendingPrediction = null;
+    pendingInput = null;
+
+    if (typeof nextPrediction !== "undefined") {
+        nextPrediction = null;
+    }
+
+    const resultBox =
+        document.getElementById("result");
+
+    if (resultBox) {
+        resultBox.innerHTML = `
+            <h2>AI Prediction</h2>
+            <h3>NO PREDICTION</h3>
+            <p>AI confidence is below the required threshold.</p>
+            <p>Current Confidence:
+            <b>${Number(latestAIConfidence || 0).toFixed(2)}%</b>
+            </p>
+            <p>Please wait for a more reliable prediction.</p>
+        `;
+    }
+
+    const debugPrediction =
+        document.getElementById("debugPrediction");
+
+    const debugSource =
+        document.getElementById("debugSource");
+
+    const debugMemory =
+        document.getElementById("debugMemory");
+
+    if (debugPrediction) {
+        debugPrediction.innerText = "NO PREDICTION";
+    }
+
+    if (debugSource) {
+        debugSource.innerText = "🧠 AI";
+    }
+
+    if (debugMemory) {
+        debugMemory.innerText = "NO PENDING RESULT";
+    }
+
+    if (typeof updateStats === "function") {
+        updateStats();
+    }
 
     return;
-  }
+}
 
          pendingPrediction =
          Number(prediction);
