@@ -404,6 +404,17 @@ async function trainAIModel(
 
     const previousModel = aiModel;
 
+    alert(
+    "PREVIOUS MODEL CHECK\n\n" +
+    "Model Exists = " + !!previousModel +
+    "\nModel Layers = " +
+    (previousModel ? previousModel.layers.length : 0) +
+    "\nInput Shape = " +
+    JSON.stringify(previousModel ? previousModel.inputs[0].shape : null) +
+    "\nOutput Shape = " +
+    JSON.stringify(previousModel ? previousModel.outputs[0].shape : null)
+);
+    
     let candidateModel = null;
     let xs = null;
     let ys = null;
