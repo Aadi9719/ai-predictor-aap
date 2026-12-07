@@ -1308,26 +1308,22 @@ if (typeof aiModel !== "undefined" && aiModel) {
                 Number(aiResult.number) <= 9
             ) {
 
-                const MIN_AI_CONFIDENCE = 60;
-
-                alert(
-    "CONFIDENCE VALUE = " +
-    aiConfidence +
-    "\nMIN VALUE = " +
-    MIN_AI_CONFIDENCE +
-    "\nCONDITION = " +
-    (aiConfidence < MIN_AI_CONFIDENCE)
+console.log(
+    "REAL AI CONFIDENCE:",
+    aiConfidence + "%"
 );
-                
-  console.log("AI CONFIDENCE CHECK:", aiConfidence);
-                
-                if (aiConfidence < MIN_AI_CONFIDENCE) {
+
+if (aiConfidence < 60) {
     console.warn(
-        "LOW AI CONFIDENCE:",
+        "LOW CONFIDENCE:",
         aiConfidence + "%",
-        "| NO PREDICTION"
+        "| REAL MODEL PREDICTION SHOWN"
     );
-    return null;
+} else {
+    console.log(
+        "CONFIDENCE CHECK PASSED:",
+        aiConfidence + "%"
+    );
 }
                 
                 console.log(
