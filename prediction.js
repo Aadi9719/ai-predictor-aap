@@ -325,15 +325,23 @@ alert(
         return null;
     }
 
-    finally {
+finally {
+
+    alert("TEST 1: FINALLY STARTED");
+
     if (tensor) {
         tensor.dispose();
     }
 
+    alert("TEST 2: INPUT TENSOR DISPOSED");
+
     if (prediction && typeof prediction.dispose === "function") {
         prediction.dispose();
     }
-    }
+
+    alert("TEST 3: PREDICTION TENSOR DISPOSED");
+}
+    
 }
 
 let aiModel = null;
