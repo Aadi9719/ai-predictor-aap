@@ -329,19 +329,26 @@ finally {
 
     alert("TEST 1: FINALLY STARTED");
 
-    if (tensor) {
-        tensor.dispose();
+    try {
+        if (tensor) {
+            tensor.dispose();
+        }
+        alert("TEST 2: INPUT TENSOR DISPOSED");
+    } catch (error) {
+        alert("INPUT DISPOSE ERROR: " + error.message);
     }
 
-    alert("TEST 2: INPUT TENSOR DISPOSED");
-
-    if (prediction && typeof prediction.dispose === "function") {
-        prediction.dispose();
+    try {
+        if (
+            prediction &&
+            typeof prediction.dispose === "function"
+        ) {
+            prediction.dispose();
+        }
+        alert("TEST 3: PREDICTION TENSOR DISPOSED");
+    } catch (error) {
+        alert("PREDICTION DISPOSE ERROR: " + error.message);
     }
-
-    alert("TEST 3: PREDICTION TENSOR DISPOSED");
-}
-    
 }
 
 let aiModel = null;
