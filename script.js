@@ -135,9 +135,16 @@ document.addEventListener(
                         try {
 
                             prediction =
-                               await getFinalPrediction(input);
+    await getFinalPrediction(input);
 
-                        } catch (error) {
+                            alert(
+    "ANALYZE RECEIVED\n\n" +
+    "Prediction = " + prediction +
+    "\nAI Confidence = " +
+    latestAIConfidence + "%"
+);
+                            
+       } catch (error) {
 
                             console.error(
                                 "Prediction error:",
