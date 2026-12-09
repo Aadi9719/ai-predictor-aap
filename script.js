@@ -238,11 +238,15 @@ if (
          pendingPrediction =
          Number(prediction);
 
-
                     // Existing global variable
                     nextPrediction =
                         pendingPrediction;
 
+                  alert(
+    "PENDING PREDICTION SAVED\n\n" +
+    "pendingPrediction = " + pendingPrediction +
+    "\nnextPrediction = " + nextPrediction
+);
 
                     // =================================
                     // AI SCORES
