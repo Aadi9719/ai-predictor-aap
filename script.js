@@ -350,17 +350,20 @@ if (
                         }
                     }
 
-
                     // =================================
                     // DISPLAY RESULT
                     // =================================
 
                     const resultBox =
-                        document.getElementById(
-                            "result"
-                        );
+                        document.getElementById("result");
 
-
+                  alert(
+    "RESULT BOX CHECK\n\n" +
+    "Element Found = " + !!resultBox +
+    "\nElement ID = " +
+    (resultBox ? resultBox.id : "NOT FOUND")
+);
+                  
                     if (resultBox) {
 
                         resultBox.innerHTML = `
