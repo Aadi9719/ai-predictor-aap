@@ -167,10 +167,10 @@ function getHotColdNumbers() {
 
 async function getRealAIPrediction(input) {
 
-    try {
+    let tensor = null;
+    let prediction = null;
 
-        let tensor = null;
-let prediction = null;
+    try {
 
         if (typeof aiModel === "undefined" || !aiModel) {
     return null;
