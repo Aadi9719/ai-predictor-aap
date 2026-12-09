@@ -350,6 +350,7 @@ finally {
         alert("PREDICTION DISPOSE ERROR: " + error.message);
     }
 }
+    }
 
 let aiModel = null;
 
