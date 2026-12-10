@@ -403,8 +403,15 @@ if (
 
                             <br><br>
 
-                            Confidence :
-                            <b>${confidence}%</b>
+        Confidence :
+<b>${confidence}%</b>
+
+<br>
+
+Prediction Status :
+<b>
+${confidence < 60 ? "LOW CONFIDENCE" : "MODEL CONFIDENCE ≥ 60%"}
+</b>
 
                             <br><br>
 
