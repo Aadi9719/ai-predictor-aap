@@ -1417,7 +1417,7 @@ alert(
     };
 }
 
-async function evaluateAIModelOnTestSet(testInputs, testTargets) {
+async function evaluateAIModelOnTestSet(testInputs, testTargets, trainingMajorityNumber) {
 
     if (!aiModel) {
         console.error("Test evaluation failed: AI model missing.");
