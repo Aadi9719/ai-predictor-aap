@@ -959,9 +959,10 @@ if (!saved) {
     return false;
 }
 
-        const testResult = await evaluateAIModelOnTestSet(
+    const testResult = await evaluateAIModelOnTestSet(
     dataset.testInputs,
-    dataset.testTargets
+    dataset.testTargets,
+    trainingBaseline.majorityNumber
 );
 
 if (!testResult) {
