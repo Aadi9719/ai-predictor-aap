@@ -890,9 +890,10 @@ if (
     return false;
 }
 
-getMajorityClassBaseline(
-    dataset.trainTargets
-);
+const trainingBaseline =
+    getMajorityClassBaseline(
+        dataset.trainTargets
+    );
     
     alert(
     "DATASET CHECK\n\n" +
