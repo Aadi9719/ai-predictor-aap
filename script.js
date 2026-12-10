@@ -444,6 +444,13 @@ if (
                         `;
                     }
 
+                  alert(
+    "RESULT HTML UPDATED\n\n" +
+    "Displayed Prediction = " +
+    pendingPrediction +
+    "\nHTML Length = " +
+    resultBox.innerHTML.length
+);
 
                     // =================================
                     // DEBUG
