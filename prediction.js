@@ -891,7 +891,7 @@ if (
 }
 
 getMajorityClassBaseline(
-    dataset.validationTargets
+    dataset.trainTargets
 );
     
     alert(
