@@ -894,6 +894,37 @@ const trainingBaseline =
     getMajorityClassBaseline(
         dataset.trainTargets
     );
+
+if (!trainingBaseline) {
+    alert("TRAINING BASELINE FAILED");
+    return false;
+}
+
+const validationBaselineCorrect =
+    dataset.validationTargets.filter(
+        value =>
+            Number(value) ===
+            trainingBaseline.majorityNumber
+    ).length;
+
+const validationBaselineAccuracy =
+    (
+        validationBaselineCorrect /
+        dataset.validationTargets.length
+    ) * 100;
+
+alert(
+    "VALIDATION BASELINE\n\n" +
+    "Training Majority Number = " +
+    trainingBaseline.majorityNumber +
+    "\nCorrect = " +
+    validationBaselineCorrect +
+    "\nTotal = " +
+    dataset.validationTargets.length +
+    "\nAccuracy = " +
+    validationBaselineAccuracy.toFixed(2) +
+    "%"
+);
     
     alert(
     "DATASET CHECK\n\n" +
