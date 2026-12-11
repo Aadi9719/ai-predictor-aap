@@ -973,34 +973,39 @@ alert(
     dataset.testInputs,
     dataset.testTargets
 );
+    
+if (success) {
 
-    if (success) {
+    const saved = await saveAIModel();
 
-        const saved = await saveAIModel();
+    if (!saved) {
+        alert("Training successful but model save failed.");
+        return false;
+    }
 
-if (!saved) {
-    console.warn("AI model save nahi hua.");
+}
 
-    alert(
-        "TRAINING SUCCESS\n" +
-        "BUT SAVE FAILED\n\n" +
-        "Naya model permanently save nahi hua."
-    );
+// Candidate reject hua ho tab bhi
+// current safe model ka Test Evaluation chalega.
 
+if (!aiModel) {
+    alert("TEST EVALUATION FAILED: AI Model unavailable.");
     return false;
 }
 
-    const testResult = await evaluateAIModelOnTestSet(
+const testResult = await evaluateAIModelOnTestSet(
     dataset.testInputs,
     dataset.testTargets,
     trainingBaseline.majorityNumber
 );
 
 if (!testResult) {
-    console.warn("Model saved, but test evaluation failed.");
+    alert("TEST EVALUATION FAILED.");
+} else {
+    alert("CURRENT MODEL TEST EVALUATION COMPLETED.");
 }
-        
-        console.log(
+    
+         console.log(
             "AI model weights updated successfully."
         );
 
