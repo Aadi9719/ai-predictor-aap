@@ -1524,11 +1524,20 @@ for (let i = 0; i < 10; i++) {
 const modelAccuracy =
     correctPredictions / testTargets.length;
 
-const majorityNumber =
-    classCounts.indexOf(Math.max(...classCounts));
+if (
+    !Number.isInteger(trainingMajorityNumber) ||
+    trainingMajorityNumber < 0 ||
+    trainingMajorityNumber > 9
+) {
+    throw new Error("Invalid training majority number.");
+}
+
+const majorityNumber = trainingMajorityNumber;
 
 const majorityCorrect =
-    classCounts[majorityNumber];
+    testTargets.filter(
+        value => Number(value) === majorityNumber
+    ).length;
 
 const baselineAccuracy =
     majorityCorrect / testTargets.length;
