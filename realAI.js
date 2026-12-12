@@ -1230,7 +1230,51 @@ function buildMLDataset() {
     let X = [];
     let Y = [];
 
-    let data = [...history].reverse();
+    // ------------------------------------
+// EXCLUDE FINAL TEST RESULTS FROM TRAINING
+// ------------------------------------
+
+let finalTestCount = 0;
+
+try {
+    const savedFinalTestResults =
+        JSON.parse(
+            localStorage.getItem("finalTestResults") || "[]"
+        );
+
+    if (Array.isArray(savedFinalTestResults)) {
+        finalTestCount = Math.min(
+            savedFinalTestResults.length,
+            history.length
+        );
+    }
+
+} catch (error) {
+    alert("FINAL TEST DATA READ ERROR");
+    return {
+        samples: 0,
+        message: "Final test data read failed"
+    };
+}
+
+// Newest-first history se test results hatao
+let trainingHistory =
+    history.slice(finalTestCount);
+
+// Training ke liye chronological order
+let data = [...trainingHistory].reverse();
+
+if (data.length < 20) {
+    return {
+        samples: 0,
+        message: "Not enough training data"
+    };
+}
+
+alert(
+    "TRAINING RESULTS EXCLUDED = " +
+    finalTestCount
+);
 
     for (let i = 5; i < data.length; i++) {
 
