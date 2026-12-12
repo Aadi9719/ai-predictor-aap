@@ -267,9 +267,14 @@ if (typeof updateAIMemoryStats === "function") {
     updateAIMemoryStats();
 }
 
+    alert(
+    "FINAL TEST COLLECTION = " +
+    finalTestResults.length +
+    " / 500"
+);
+
 return true;
 }
-
 
 // ========================================
 // LEARNING AGE
