@@ -1023,7 +1023,6 @@ if (!testResult) {
             "Test samples:",
             dataset.testSamples
         );
-    }
 
     return success;
 }
