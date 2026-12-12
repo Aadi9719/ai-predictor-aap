@@ -222,6 +222,32 @@ function saveActualResult(actualResult) {
 
     allResults.unshift(actualResult);
 
+    // ------------------------------------
+// FIXED FINAL TEST SET COLLECTION
+// ------------------------------------
+
+let finalTestResults = [];
+
+try {
+    finalTestResults = JSON.parse(
+        localStorage.getItem("finalTestResults") || "[]"
+    );
+} catch (error) {
+    finalTestResults = [];
+}
+
+if (
+    Array.isArray(finalTestResults) &&
+    finalTestResults.length < 500
+) {
+    finalTestResults.unshift(actualResult);
+
+    localStorage.setItem(
+        "finalTestResults",
+        JSON.stringify(finalTestResults)
+    );
+}
+
 if (allResults.length > 50000) {
     allResults.pop();
 }
