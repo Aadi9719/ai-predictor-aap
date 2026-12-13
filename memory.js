@@ -197,10 +197,6 @@ function saveAllMemory() {
     );
 }
 
-// ========================================
-// ADD ACTUAL RESULT
-// ========================================
-
 function saveActualResult(actualResult) {
 
     actualResult = Number(actualResult);
@@ -210,15 +206,22 @@ function saveActualResult(actualResult) {
         actualResult < 0 ||
         actualResult > 9
     ) {
-        console.warn("Invalid actual result:", actualResult);
+        alert("Invalid actual result");
         return false;
     }
 
-    // Keep original history for rollback
+    if (!Array.isArray(allResults)) {
+        alert("RESULT HISTORY INVALID");
+        return false;
+    }
+
     const originalHistory = [...allResults];
 
     const previousTestStorage =
         localStorage.getItem("finalTestResults");
+
+    const previousContextStorage =
+        localStorage.getItem("finalTestStartContext");
 
     let finalTestResults = [];
 
@@ -231,44 +234,52 @@ function saveActualResult(actualResult) {
         return false;
     }
 
-    if (!Array.isArray(finalTestResults)) {
+    if (
+        !Array.isArray(finalTestResults) ||
+        finalTestResults.length > 500
+    ) {
         alert("FINAL TEST DATA INVALID");
         return false;
     }
-    
-// SAVE 5 RESULTS BEFORE FINAL TEST STARTS
 
-let finalTestStartContext = null;
+    // First test result se pehle ke 5 results
+    let contextToSave = null;
 
-if (finalTestResults.length === 0) {
+    if (finalTestResults.length === 0) {
 
-    if (allResults.length < 5) {
-        alert("FINAL TEST ERROR: 5 old results required");
-        return false;
+        if (allResults.length < 5) {
+            alert("5 OLD RESULTS REQUIRED");
+            return false;
+        }
+
+        contextToSave = allResults.slice(0, 5);
     }
 
-    finalTestStartContext =
-        allResults.slice(0, 5);
-}
-
-    // Add actual result
+    // Save actual result in main history
     allResults.unshift(actualResult);
 
     if (allResults.length > 50000) {
         allResults.pop();
     }
 
+    // Collect only first 500 new results
     if (finalTestResults.length < 500) {
         finalTestResults.unshift(actualResult);
     }
 
     try {
 
-        // Save both collections
         localStorage.setItem(
             "finalTestResults",
             JSON.stringify(finalTestResults)
         );
+
+        if (contextToSave !== null) {
+            localStorage.setItem(
+                "finalTestStartContext",
+                JSON.stringify(contextToSave)
+            );
+        }
 
         const saved = saveMemory(
             "allResults",
@@ -281,15 +292,14 @@ if (finalTestResults.length === 0) {
 
     } catch (error) {
 
-        // Rollback in-memory history
         allResults.splice(
             0,
             allResults.length,
             ...originalHistory
         );
 
-        // Restore previous test collection
         try {
+
             if (previousTestStorage === null) {
                 localStorage.removeItem("finalTestResults");
             } else {
@@ -298,18 +308,23 @@ if (finalTestResults.length === 0) {
                     previousTestStorage
                 );
             }
+
+            if (previousContextStorage === null) {
+                localStorage.removeItem("finalTestStartContext");
+            } else {
+                localStorage.setItem(
+                    "finalTestStartContext",
+                    previousContextStorage
+                );
+            }
+
+            saveMemory("allResults", allResults);
+
         } catch (restoreError) {
             console.error("Rollback failed:", restoreError);
         }
 
-        // Restore saved history
-        saveMemory("allResults", allResults);
-
-        alert(
-            "RESULT SAVE FAILED\n\n" +
-            error.message
-        );
-
+        alert("RESULT SAVE FAILED\n\n" + error.message);
         return false;
     }
 
@@ -325,10 +340,6 @@ if (finalTestResults.length === 0) {
 
     return true;
 }
-
-// ========================================
-// LEARNING AGE
-// ========================================
 
 function updateLearningAge() {
 
