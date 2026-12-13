@@ -235,6 +235,21 @@ function saveActualResult(actualResult) {
         alert("FINAL TEST DATA INVALID");
         return false;
     }
+    
+// SAVE 5 RESULTS BEFORE FINAL TEST STARTS
+
+let finalTestStartContext = null;
+
+if (finalTestResults.length === 0) {
+
+    if (allResults.length < 5) {
+        alert("FINAL TEST ERROR: 5 old results required");
+        return false;
+    }
+
+    finalTestStartContext =
+        allResults.slice(0, 5);
+}
 
     // Add actual result
     allResults.unshift(actualResult);
