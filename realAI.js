@@ -1461,6 +1461,95 @@ alert(
     };
 }
 
+function buildFixedFinalTestDataset() {
+
+    const history = Array.isArray(allResults)
+        ? [...allResults].reverse()
+        : [];
+
+    let finalTestResults = [];
+
+    try {
+        finalTestResults = JSON.parse(
+            localStorage.getItem("finalTestResults") || "[]"
+        );
+    } catch (error) {
+        return {
+            ready: false,
+            message: "Final Test Results read failed"
+        };
+    }
+
+    if (
+        !Array.isArray(finalTestResults) ||
+        finalTestResults.length !== 500 ||
+        history.length < 505
+    ) {
+        return {
+            ready: false,
+            message:
+                "Final Test Set incomplete. Collected: " +
+                (Array.isArray(finalTestResults)
+                    ? finalTestResults.length
+                    : 0) +
+                " / 500"
+        };
+    }
+
+    const testStart = history.length - 500;
+
+    const inputs = [];
+    const targets = [];
+
+    for (
+        let i = testStart;
+        i < history.length;
+        i++
+    ) {
+
+        const input = history.slice(i - 5, i);
+
+        const target = Number(history[i]);
+
+        if (
+            input.length !== 5 ||
+            input.some(n =>
+                !Number.isInteger(Number(n)) ||
+                Number(n) < 0 ||
+                Number(n) > 9
+            ) ||
+            !Number.isInteger(target) ||
+            target < 0 ||
+            target > 9
+        ) {
+            return {
+                ready: false,
+                message: "Invalid Final Test Data"
+            };
+        }
+
+        inputs.push(input.map(Number));
+        targets.push(target);
+    }
+
+    if (
+        inputs.length !== 500 ||
+        targets.length !== 500
+    ) {
+        return {
+            ready: false,
+            message: "Final Test Sample Count Error"
+        };
+    }
+
+    return {
+        ready: true,
+        inputs: inputs,
+        targets: targets,
+        samples: targets.length
+    };
+}
+
 async function evaluateAIModelOnTestSet(testInputs, testTargets, trainingMajorityNumber) {
 
     if (!aiModel) {
