@@ -1496,6 +1496,28 @@ function buildFixedFinalTestDataset() {
         };
     }
 
+    // Verify final test results match saved history
+
+const newest500 = [...history].slice(-500);
+
+const savedTestChronological =
+    [...finalTestResults].reverse();
+
+const testDataMatches =
+    newest500.length === 500 &&
+    newest500.every(
+        (value, index) =>
+            Number(value) ===
+            Number(savedTestChronological[index])
+    );
+
+if (!testDataMatches) {
+    return {
+        ready: false,
+        message: "Final Test Data does not match history"
+    };
+}
+
     const testStart = history.length - 500;
 
     const inputs = [];
