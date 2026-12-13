@@ -1293,6 +1293,8 @@ document.addEventListener("DOMContentLoaded", async function () {
         "loaded = " + loaded
     );
 
+    await auditFixedFinalTestSetup();
+    
     if (loaded) {
         console.log("Saved AI model restored ✅");
     } else {
