@@ -1216,6 +1216,51 @@ if (!savedModels[finalTestModelKey]) {
         "Existing snapshot safe hai."
     );
 }
+
+        // ------------------------------------
+// SAVE FIXED FINAL TEST BASELINE
+// ------------------------------------
+
+const finalBaselineKey =
+    "finalTestMajorityNumber";
+
+if (localStorage.getItem(finalBaselineKey) === null) {
+
+    const baselineDataset =
+        buildMLTrainValidationTestSet();
+
+    if (
+        baselineDataset &&
+        baselineDataset.ready &&
+        Array.isArray(baselineDataset.trainTargets)
+    ) {
+
+        const fixedBaseline =
+            getMajorityClassBaseline(
+                baselineDataset.trainTargets
+            );
+
+        if (fixedBaseline) {
+
+            localStorage.setItem(
+                finalBaselineKey,
+                String(fixedBaseline.majorityNumber)
+            );
+
+            alert(
+                "FINAL TEST BASELINE SAVED = " +
+                fixedBaseline.majorityNumber
+            );
+        }
+    }
+
+} else {
+
+    alert(
+        "FINAL TEST BASELINE ALREADY SAVED = " +
+        localStorage.getItem(finalBaselineKey)
+    );
+}
         
         console.log("AI model loaded successfully.");
         return true;
