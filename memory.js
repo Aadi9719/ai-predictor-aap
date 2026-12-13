@@ -197,7 +197,6 @@ function saveAllMemory() {
     );
 }
 
-
 // ========================================
 // ADD ACTUAL RESULT
 // ========================================
@@ -211,69 +210,105 @@ function saveActualResult(actualResult) {
         actualResult < 0 ||
         actualResult > 9
     ) {
+        console.warn("Invalid actual result:", actualResult);
+        return false;
+    }
 
-        console.warn(
-            "Invalid actual result:",
-            actualResult
+    // Keep original history for rollback
+    const originalHistory = [...allResults];
+
+    const previousTestStorage =
+        localStorage.getItem("finalTestResults");
+
+    let finalTestResults = [];
+
+    try {
+        finalTestResults = JSON.parse(
+            previousTestStorage || "[]"
+        );
+    } catch (error) {
+        alert("FINAL TEST DATA ERROR");
+        return false;
+    }
+
+    if (!Array.isArray(finalTestResults)) {
+        alert("FINAL TEST DATA INVALID");
+        return false;
+    }
+
+    // Add actual result
+    allResults.unshift(actualResult);
+
+    if (allResults.length > 50000) {
+        allResults.pop();
+    }
+
+    if (finalTestResults.length < 500) {
+        finalTestResults.unshift(actualResult);
+    }
+
+    try {
+
+        // Save both collections
+        localStorage.setItem(
+            "finalTestResults",
+            JSON.stringify(finalTestResults)
+        );
+
+        const saved = saveMemory(
+            "allResults",
+            allResults
+        );
+
+        if (!saved) {
+            throw new Error("History save failed");
+        }
+
+    } catch (error) {
+
+        // Rollback in-memory history
+        allResults.splice(
+            0,
+            allResults.length,
+            ...originalHistory
+        );
+
+        // Restore previous test collection
+        try {
+            if (previousTestStorage === null) {
+                localStorage.removeItem("finalTestResults");
+            } else {
+                localStorage.setItem(
+                    "finalTestResults",
+                    previousTestStorage
+                );
+            }
+        } catch (restoreError) {
+            console.error("Rollback failed:", restoreError);
+        }
+
+        // Restore saved history
+        saveMemory("allResults", allResults);
+
+        alert(
+            "RESULT SAVE FAILED\n\n" +
+            error.message
         );
 
         return false;
     }
 
-    allResults.unshift(actualResult);
-
-    // ------------------------------------
-// FIXED FINAL TEST SET COLLECTION
-// ------------------------------------
-
-let finalTestResults = [];
-
-try {
-    finalTestResults = JSON.parse(
-        localStorage.getItem("finalTestResults") || "[]"
-    );
-} catch (error) {
-    finalTestResults = [];
-}
-
-if (
-    Array.isArray(finalTestResults) &&
-    finalTestResults.length < 500
-) {
-    finalTestResults.unshift(actualResult);
-
-    localStorage.setItem(
-        "finalTestResults",
-        JSON.stringify(finalTestResults)
-    );
-}
-
-if (allResults.length > 50000) {
-    allResults.pop();
-}
-
-    const saved = saveMemory(
-    "allResults",
-    allResults
-);
-
-if (!saved) {
-    console.error("Actual result save failed!");
-    allResults.shift();
-    return false;
-}
-
-if (typeof updateAIMemoryStats === "function") {
-    updateAIMemoryStats();
-}
+    if (typeof updateAIMemoryStats === "function") {
+        updateAIMemoryStats();
+    }
 
     alert(
-    "FINAL TEST COLLECTION = " +
-    finalTestResults.length +
-    " / 500"
-);
+        "FINAL TEST COLLECTION = " +
+        finalTestResults.length +
+        " / 500"
+    );
 
-return true;
+    return true;
 }
 
 // ========================================
