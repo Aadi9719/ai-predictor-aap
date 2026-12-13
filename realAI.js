@@ -1567,6 +1567,208 @@ function buildFixedFinalTestDataset() {
     };
 }
 
+async function evaluateFixedFinalTest() {
+
+    alert("FIXED FINAL TEST STARTED");
+
+    let snapshotModel = null;
+    let testXs = null;
+    let testYs = null;
+    let evaluation = null;
+    let predictions = null;
+
+    try {
+
+        // 1. Check fixed dataset
+        const dataset = buildFixedFinalTestDataset();
+
+        if (
+            !dataset ||
+            !dataset.ready ||
+            dataset.samples !== 500
+        ) {
+            alert(
+                "FINAL TEST NOT READY\n\n" +
+                (dataset?.message || "Dataset error")
+            );
+            return false;
+        }
+
+        // 2. Read fixed baseline
+        const baselineValue =
+            localStorage.getItem("finalTestMajorityNumber");
+
+        const baselineNumber = Number(baselineValue);
+
+        if (
+            baselineValue === null ||
+            !Number.isInteger(baselineNumber) ||
+            baselineNumber < 0 ||
+            baselineNumber > 9
+        ) {
+            alert("FINAL TEST BASELINE INVALID");
+            return false;
+        }
+
+        // 3. Load frozen model snapshot
+        const snapshotKey =
+            "localstorage://phase3-ai-final-test-model-v1";
+
+        snapshotModel =
+            await tf.loadLayersModel(snapshotKey);
+
+        const outputShape =
+            snapshotModel.outputs[0].shape;
+
+        if (
+            !Array.isArray(outputShape) ||
+            outputShape[outputShape.length - 1] !== 10
+        ) {
+            throw new Error("Snapshot must have 10 output classes");
+        }
+
+        // 4. Create tensors
+        testXs = tf.tensor2d(
+            dataset.inputs,
+            [500, 5],
+            "float32"
+        );
+
+        testYs = tf.tensor1d(
+            dataset.targets,
+            "int32"
+        );
+
+        // 5. Evaluate frozen snapshot
+        evaluation = snapshotModel.evaluate(
+            testXs,
+            testYs,
+            {
+                batchSize: 16,
+                verbose: 0
+            }
+        );
+
+        const lossTensor =
+            Array.isArray(evaluation)
+                ? evaluation[0]
+                : evaluation;
+
+        const loss =
+            (await lossTensor.data())[0];
+
+        // 6. Predict all 500 samples
+        predictions =
+            snapshotModel.predict(testXs);
+
+        const probabilities =
+            await predictions.array();
+
+        const confusionMatrix =
+            Array.from(
+                { length: 10 },
+                () => Array(10).fill(0)
+            );
+
+        let modelCorrect = 0;
+        let baselineCorrect = 0;
+
+        for (let i = 0; i < 500; i++) {
+
+            const predictedNumber =
+                probabilities[i].indexOf(
+                    Math.max(...probabilities[i])
+                );
+
+            const actualNumber =
+                dataset.targets[i];
+
+            confusionMatrix[actualNumber][predictedNumber]++;
+
+            if (predictedNumber === actualNumber) {
+                modelCorrect++;
+            }
+
+            if (baselineNumber === actualNumber) {
+                baselineCorrect++;
+            }
+        }
+
+        const modelAccuracy =
+            (modelCorrect / 500) * 100;
+
+        const baselineAccuracy =
+            (baselineCorrect / 500) * 100;
+
+        let report =
+            "FIXED FINAL TEST RESULTS\n\n" +
+            "MODEL = Frozen Snapshot\n" +
+            "SAMPLES = 500\n\n" +
+            "MODEL CORRECT = " + modelCorrect +
+            " / 500\n" +
+            "MODEL ACCURACY = " +
+            modelAccuracy.toFixed(2) + "%\n" +
+            "MODEL LOSS = " + loss.toFixed(4) +
+            "\n\nBASELINE NUMBER = " +
+            baselineNumber +
+            "\nBASELINE CORRECT = " +
+            baselineCorrect + " / 500\n" +
+            "BASELINE ACCURACY = " +
+            baselineAccuracy.toFixed(2) + "%";
+
+        console.log(
+            "FIXED FINAL TEST CONFUSION MATRIX:",
+            confusionMatrix
+        );
+
+        alert(report);
+
+        return {
+            samples: 500,
+            modelCorrect,
+            modelAccuracy,
+            loss,
+            baselineNumber,
+            baselineCorrect,
+            baselineAccuracy,
+            confusionMatrix
+        };
+
+    } catch (error) {
+
+        alert(
+            "FIXED FINAL TEST ERROR\n\n" +
+            error.message
+        );
+
+        console.error(error);
+
+        return false;
+
+    } finally {
+
+        if (testXs) testXs.dispose();
+        if (testYs) testYs.dispose();
+
+        if (predictions) predictions.dispose();
+
+        if (evaluation) {
+            const tensors =
+                Array.isArray(evaluation)
+                    ? evaluation
+                    : [evaluation];
+
+            tensors.forEach(tensor => {
+                if (tensor) tensor.dispose();
+            });
+        }
+
+        if (snapshotModel) {
+            snapshotModel.dispose();
+        }
+    }
+}
+
 async function evaluateAIModelOnTestSet(testInputs, testTargets, trainingMajorityNumber) {
 
     if (!aiModel) {
