@@ -1769,6 +1769,89 @@ async function evaluateFixedFinalTest() {
     }
 }
 
+async function auditFixedFinalTestSetup() {
+
+    try {
+
+        const testResults = JSON.parse(
+            localStorage.getItem("finalTestResults") || "[]"
+        );
+
+        const contextStorage =
+            localStorage.getItem("finalTestStartContext");
+
+        const baseline =
+            localStorage.getItem("finalTestMajorityNumber");
+
+        const models = await tf.io.listModels();
+
+        const snapshotKey =
+            "localstorage://phase3-ai-final-test-model-v1";
+
+        const snapshotExists =
+            !!models[snapshotKey];
+
+        let snapshotCheck = "NOT CHECKED";
+
+        if (snapshotExists) {
+
+            const model =
+                await tf.loadLayersModel(snapshotKey);
+
+            const inputShape =
+                model.inputs[0].shape;
+
+            const outputShape =
+                model.outputs[0].shape;
+
+            snapshotCheck =
+                JSON.stringify(inputShape) +
+                " -> " +
+                JSON.stringify(outputShape);
+
+            model.dispose();
+        }
+
+        const historyReady =
+            Array.isArray(allResults) &&
+            allResults.length >= 5;
+
+        const report =
+            "FINAL TEST SETUP AUDIT\n\n" +
+            "COLLECTION = " +
+            testResults.length + " / 500\n" +
+            "START CONTEXT SAVED = " +
+            (contextStorage !== null) +
+            "\nBASELINE = " + baseline +
+            "\nSNAPSHOT EXISTS = " +
+            snapshotExists +
+            "\nSNAPSHOT SHAPE = " +
+            snapshotCheck +
+            "\n5 OLD RESULTS AVAILABLE = " +
+            historyReady;
+
+        alert(report);
+
+        return {
+            collection: testResults.length,
+            contextSaved: contextStorage !== null,
+            baseline,
+            snapshotExists,
+            snapshotCheck,
+            historyReady
+        };
+
+    } catch (error) {
+
+        alert(
+            "SETUP AUDIT ERROR\n\n" +
+            error.message
+        );
+
+        return false;
+    }
+}
+
 async function evaluateAIModelOnTestSet(testInputs, testTargets, trainingMajorityNumber) {
 
     if (!aiModel) {
