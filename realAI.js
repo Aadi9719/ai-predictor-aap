@@ -1463,32 +1463,35 @@ alert(
 
 function buildFixedFinalTestDataset() {
 
-    const history = Array.isArray(allResults)
-        ? [...allResults].reverse()
-        : [];
-
     let finalTestResults = [];
+    let finalTestStartContext = [];
 
     try {
+
         finalTestResults = JSON.parse(
             localStorage.getItem("finalTestResults") || "[]"
         );
+
+        finalTestStartContext = JSON.parse(
+            localStorage.getItem("finalTestStartContext") || "null"
+        );
+
     } catch (error) {
+
         return {
             ready: false,
-            message: "Final Test Results read failed"
+            message: "Final Test Storage Read Failed"
         };
     }
 
     if (
         !Array.isArray(finalTestResults) ||
-        finalTestResults.length !== 500 ||
-        history.length < 505
+        finalTestResults.length !== 500
     ) {
         return {
             ready: false,
             message:
-                "Final Test Set incomplete. Collected: " +
+                "Final Test Set incomplete: " +
                 (Array.isArray(finalTestResults)
                     ? finalTestResults.length
                     : 0) +
@@ -1496,62 +1499,54 @@ function buildFixedFinalTestDataset() {
         };
     }
 
-    // Verify final test results match saved history
+    if (
+        !Array.isArray(finalTestStartContext) ||
+        finalTestStartContext.length !== 5
+    ) {
+        return {
+            ready: false,
+            message: "Starting 5 Results Missing"
+        };
+    }
 
-const newest500 = [...history].slice(-500);
+    const contextChronological =
+        [...finalTestStartContext].reverse().map(Number);
 
-const savedTestChronological =
-    [...finalTestResults].reverse();
+    const targetsChronological =
+        [...finalTestResults].reverse().map(Number);
 
-const testDataMatches =
-    newest500.length === 500 &&
-    newest500.every(
-        (value, index) =>
-            Number(value) ===
-            Number(savedTestChronological[index])
-    );
+    const allTestValues = [
+        ...contextChronological,
+        ...targetsChronological
+    ];
 
-if (!testDataMatches) {
-    return {
-        ready: false,
-        message: "Final Test Data does not match history"
-    };
-}
+    const invalidValues =
+        allTestValues.some(
+            value =>
+                !Number.isInteger(value) ||
+                value < 0 ||
+                value > 9
+        );
 
-    const testStart = history.length - 500;
+    if (invalidValues) {
+        return {
+            ready: false,
+            message: "Invalid Final Test Data"
+        };
+    }
 
     const inputs = [];
     const targets = [];
 
-    for (
-        let i = testStart;
-        i < history.length;
-        i++
-    ) {
+    for (let i = 0; i < 500; i++) {
 
-        const input = history.slice(i - 5, i);
+        inputs.push(
+            allTestValues.slice(i, i + 5)
+        );
 
-        const target = Number(history[i]);
-
-        if (
-            input.length !== 5 ||
-            input.some(n =>
-                !Number.isInteger(Number(n)) ||
-                Number(n) < 0 ||
-                Number(n) > 9
-            ) ||
-            !Number.isInteger(target) ||
-            target < 0 ||
-            target > 9
-        ) {
-            return {
-                ready: false,
-                message: "Invalid Final Test Data"
-            };
-        }
-
-        inputs.push(input.map(Number));
-        targets.push(target);
+        targets.push(
+            allTestValues[i + 5]
+        );
     }
 
     if (
@@ -1568,7 +1563,7 @@ if (!testDataMatches) {
         ready: true,
         inputs: inputs,
         targets: targets,
-        samples: targets.length
+        samples: 500
     };
 }
 
