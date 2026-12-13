@@ -1190,6 +1190,32 @@ alert("LOADED MODEL WEIGHTS FINITE = " + weightsFinite);
         "Loaded model contains invalid weights."
     );
         }
+
+        // ------------------------------------
+// FIXED FINAL TEST MODEL SNAPSHOT
+// ------------------------------------
+
+const finalTestModelKey =
+    "localstorage://phase3-ai-final-test-model-v1";
+
+const savedModels =
+    await tf.io.listModels();
+
+if (!savedModels[finalTestModelKey]) {
+
+    await aiModel.save(finalTestModelKey);
+
+    alert(
+        "FINAL TEST MODEL SNAPSHOT SAVED"
+    );
+
+} else {
+
+    alert(
+        "FINAL TEST MODEL SNAPSHOT ALREADY EXISTS\n" +
+        "Existing snapshot safe hai."
+    );
+}
         
         console.log("AI model loaded successfully.");
         return true;
