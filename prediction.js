@@ -1294,6 +1294,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     );
 
     await auditFixedFinalTestSetup();
+    await evaluateFixedFinalTest();
     
     if (loaded) {
         console.log("Saved AI model restored ✅");
