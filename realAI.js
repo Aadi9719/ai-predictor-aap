@@ -1644,9 +1644,9 @@ async function evaluateFixedFinalTest() {
         );
 
         testYs = tf.tensor1d(
-            dataset.targets,
-            "int32"
-        );
+    dataset.targets,
+    "float32"
+);
 
         // 5. Evaluate frozen snapshot
         evaluation = snapshotModel.evaluate(
