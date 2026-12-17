@@ -964,6 +964,26 @@ alert(
     "Validation = " + dataset.validationInputs.length + "\n" +
     "Test = " + dataset.testInputs.length
 );
+
+    const trainingDataAudit =
+    buildMLDataset();
+
+alert(
+    "TRAINING DATASET AUDIT\n\n" +
+    "Samples = " + trainingDataAudit.samples +
+    "\n\n" +
+    "Training data distribution:\n" +
+    trainingDataAudit.targets.reduce(
+        (counts, value) => {
+            counts[value]++;
+            return counts;
+        },
+        Array(10).fill(0)
+    ).map(
+        (count, number) =>
+            number + " = " + count
+    ).join("\n")
+);
     
     const success = await trainAIModel(
     dataset.trainInputs,
