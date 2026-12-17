@@ -1620,6 +1620,15 @@ async function evaluateFixedFinalTest() {
         const outputShape =
             snapshotModel.outputs[0].shape;
 
+        // Compile snapshot for evaluation only
+        snapshotModel.compile({
+            optimizer: tf.train.adam(0.001),
+            loss: "sparseCategoricalCrossentropy",
+            metrics: ["accuracy"]
+        });
+
+        alert("SNAPSHOT COMPILED FOR EVALUATION");
+        
         if (
             !Array.isArray(outputShape) ||
             outputShape[outputShape.length - 1] !== 10
