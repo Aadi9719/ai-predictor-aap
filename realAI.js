@@ -1730,6 +1730,17 @@ async function evaluateFixedFinalTest() {
             confusionMatrix
         );
 
+        let matrixReport = "CONFUSION MATRIX\n\n";
+
+for (let i = 0; i < 10; i++) {
+    matrixReport +=
+        i + " = " +
+        confusionMatrix[i].join(", ") +
+        "\n";
+}
+
+alert(matrixReport);
+
         alert(report);
 
         return {
