@@ -1542,6 +1542,15 @@ if (aiConfidence < 60) {
             console.error("AI model prediction error:", error);
         }
     }
+
+    alert(
+    "AI MODEL PREDICTION UNAVAILABLE\n\n" +
+    "Legacy prediction will not replace AI."
+);
+
+latestAIConfidence = 0;
+
+return null;
     
     let memory = null;
     let trend = null;
