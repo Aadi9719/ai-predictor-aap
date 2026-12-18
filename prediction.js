@@ -729,40 +729,54 @@ alert(
             );
         }
 
-        alert(
-    "MODEL COMPARISON\n\n" +
-    "Previous Loss = " +
-    previousValidation.loss.toFixed(6) +
-    "\nCandidate Loss = " +
-    candidateValidation.loss.toFixed(6) +
-    "\nDifference = " +
-    (
-        candidateValidation.loss -
-        previousValidation.loss
-    ).toFixed(6) +
-    "\n\nPrevious Accuracy = " +
-    (previousValidation.accuracy * 100).toFixed(2) +
-    "%\nCandidate Accuracy = " +
-    (candidateValidation.accuracy * 100).toFixed(2) +
-    "%"
-);
+        // STEP 8: MODEL COMPARISON AND SELECTION
 
-        // STEP 8: MODEL SELECTION
-
-        if (
-            previousValidation &&
-            candidateValidation.loss >= previousValidation.loss
-        ) {
+        if (previousValidation) {
 
             alert(
-                "CANDIDATE REJECTED\n\n" +
-                "Validation loss better nahi hua.\n" +
-                "Purana model safe hai."
+                "MODEL COMPARISON\n\n" +
+                "Previous Loss = " +
+                previousValidation.loss.toFixed(6) +
+                "\nCandidate Loss = " +
+                candidateValidation.loss.toFixed(6) +
+                "\n\nPrevious Accuracy = " +
+                (previousValidation.accuracy * 100).toFixed(2) +
+                "%\nCandidate Accuracy = " +
+                (candidateValidation.accuracy * 100).toFixed(2) +
+                "%"
             );
 
-            return false;
-        }
+            const accuracyImproved =
+                candidateValidation.accuracy >
+                previousValidation.accuracy;
 
+            const accuracyEqual =
+                candidateValidation.accuracy ===
+                previousValidation.accuracy;
+
+            const lossImproved =
+                candidateValidation.loss <
+                previousValidation.loss;
+
+            if (!(accuracyImproved || (accuracyEqual && lossImproved))) {
+
+                alert(
+                    "CANDIDATE REJECTED\n\n" +
+                    "Validation performance did not improve.\n" +
+                    "Previous model remains safe."
+                );
+
+                return false;
+            }
+
+        } else {
+
+            alert(
+                "NO PREVIOUS MODEL\n\n" +
+                "Candidate will be evaluated as the first model."
+            );
+        }
+        
         // STEP 9: ACCEPT CANDIDATE
 
         aiModel = candidateModel;
