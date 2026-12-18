@@ -1498,12 +1498,25 @@ console.log(
 );
 
 if (aiConfidence < 60) {
+
     console.warn(
-        "LOW CONFIDENCE:",
-        aiConfidence + "%",
-        "| REAL MODEL PREDICTION SHOWN"
+        "NO PREDICTION: LOW CONFIDENCE",
+        aiConfidence + "%"
     );
+
+    latestAIConfidence = aiConfidence;
+
+    alert(
+        "NO PREDICTION\n\n" +
+        "AI Confidence = " +
+        aiConfidence + "%" +
+        "\nRequired Confidence = 60%"
+    );
+
+    return null;
+
 } else {
+
     console.log(
         "CONFIDENCE CHECK PASSED:",
         aiConfidence + "%"
