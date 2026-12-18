@@ -420,6 +420,19 @@ async function trainAIModel(
 
     const previousModel = aiModel;
 
+    if (
+    previousModel &&
+    (
+        !previousModel.inputs ||
+        !previousModel.outputs ||
+        previousModel.inputs[0].shape[1] !== 5 ||
+        previousModel.outputs[0].shape[1] !== 10
+    )
+) {
+    alert("PREVIOUS MODEL SHAPE INVALID");
+    return false;
+    }
+    
     alert(
     "PREVIOUS MODEL CHECK\n\n" +
     "Model Exists = " + !!previousModel +
