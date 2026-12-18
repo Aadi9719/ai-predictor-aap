@@ -667,6 +667,15 @@ function getValidationConfusionMatrix(model) {
         const candidateWeights =
             candidateModel.getWeights();
 
+        if (
+    candidateModel.inputs[0].shape[1] !== 5 ||
+    candidateModel.outputs[0].shape[1] !== 10
+) {
+    throw new Error(
+        "CANDIDATE MODEL SHAPE INVALID"
+    );
+        }
+
         const weightsFinite =
             candidateWeights.every(weight =>
                 Array.from(
