@@ -308,9 +308,9 @@ alert(
     (bestProbability * 100).toFixed(2) + "%"
 );
         
-    return {
+return {
     number: bestIndex,
-    confidence: Math.round(bestProbability * 100)
+    confidence: bestProbability * 100
 };
 
     } catch (error) {
