@@ -1764,85 +1764,19 @@ window.auditPredictionSource = async function (input) {
 
 function getFinalAIScore() {
 
-    let memoryScore = 0;
-    let patternScore = 0;
+    // AI Score = ONLY TensorFlow AI confidence
 
-    memoryScore = latestAIConfidence;
-    
-    let trendScore = 0;
-
-if (typeof getTrendScore === "function") {
-    try {
-        trendScore = Math.max(
-            0,
-            Math.min(
-                100,
-                Number(getTrendScore()) || 0
-            )
-        );
-    } catch (error) {
-        console.error(
-            "Trend score error:",
-            error
-        );
-    }
-}
-
-    // ------------------------------------
-    // Pattern score
-    // ------------------------------------
+    const aiConfidence =
+        Number(latestAIConfidence);
 
     if (
-        typeof getPatternScore ===
-        "function"
+        !Number.isFinite(aiConfidence) ||
+        aiConfidence < 0 ||
+        aiConfidence > 100
     ) {
-
-        try {
-
-            patternScore =
-                Number(
-                    getPatternScore()
-                ) || 0;
-
-        } catch (error) {
-
-            console.error(
-                "Pattern score error:",
-                error
-            );
-        }
+        return 0;
     }
 
+    return Math.round(aiConfidence);
+}
 
-    memoryScore =
-        Math.max(
-            0,
-            Math.min(
-                100,
-                memoryScore
-            )
-        );
-
-    patternScore =
-        Math.max(
-            0,
-            Math.min(
-                100,
-                patternScore
-            )
-        );
-
-
-    const finalScore =
-        (memoryScore * 0.35) +
-        (patternScore * 0.40) +
-        (trendScore * 0.25);
-
-
-    return Math.round(
-        Math.min(
-            100,
-            finalScore
-        )
-    );
-        }
