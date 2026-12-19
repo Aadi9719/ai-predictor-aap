@@ -35,7 +35,6 @@ function loadJSON(key, fallback) {
     }
 }
 
-
 // ----------------------------------------
 // Main AI data
 // ----------------------------------------
@@ -47,7 +46,6 @@ if (!Array.isArray(allResults)) {
     allResults = [];
 }
 
-
 // ----------------------------------------
 // AI win/loss counters
 // ----------------------------------------
@@ -58,6 +56,15 @@ let aiWins =
 let aiLosses =
     Number(localStorage.getItem("aiLosses")) || 0;
 
+// ----------------------------------------
+// PURE TENSORFLOW AI WIN / LOSS COUNTERS
+// ----------------------------------------
+
+let tfAiWins =
+    Number(localStorage.getItem("tfAiWins")) || 0;
+
+let tfAiLosses =
+    Number(localStorage.getItem("tfAiLosses")) || 0;
 
 // ----------------------------------------
 // Prediction history
@@ -69,7 +76,6 @@ let predictionHistory =
 if (!Array.isArray(predictionHistory)) {
     predictionHistory = [];
 }
-
 
 // ----------------------------------------
 // Pattern memory
