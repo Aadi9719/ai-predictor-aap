@@ -791,9 +791,19 @@ if (!historySaved) {
                     // WIN / LOSS
                     // =================================
 
-                    if (isWin) {
+    if (isWin) {
 
-                        aiWins++;
+    // TensorFlow AI WIN
+    tfAiWins++;
+
+    const tfWinsSaved =
+        saveMemory("tfAiWins", tfAiWins);
+
+    if (!tfWinsSaved) {
+        console.error("TensorFlow WIN save failed!");
+    }
+
+    aiWins++;
 
  const winsSaved = saveMemory("aiWins", aiWins);
 
@@ -875,10 +885,19 @@ if (!winLearningSaved) {
                             actualResult
                         );
 
+    } else {
 
-                    } else {
+    // TensorFlow AI LOSS
+    tfAiLosses++;
 
-                        aiLosses++;
+    const tfLossesSaved =
+        saveMemory("tfAiLosses", tfAiLosses);
+
+    if (!tfLossesSaved) {
+        console.error("TensorFlow LOSS save failed!");
+    }
+
+    aiLosses++;
 
  const lossesSaved = saveMemory("aiLosses", aiLosses);
 
