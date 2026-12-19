@@ -451,12 +451,14 @@ ${confidence < 60 ? "LOW CONFIDENCE" : "MODEL CONFIDENCE ≥ 60%"}
                         `;
                     }
 
-                  alert(
+    alert(
     "RESULT HTML UPDATED\n\n" +
     "Displayed Prediction = " +
     pendingPrediction +
     "\nHTML Length = " +
-    resultBox.innerHTML.length
+    (resultBox
+        ? resultBox.innerHTML.length
+        : "RESULT BOX NOT FOUND")
 );
 
                     // =================================
