@@ -1,19 +1,10 @@
-// ========================================
-// STATS.JS
-// AI STATISTICS + HISTORY DISPLAY
-// ========================================
-
 function updateStats() {
 
-    // ------------------------------------
     // Total Patterns
-    // ------------------------------------
-
     const totalPatternsElement =
         document.getElementById("totalPatterns");
 
     if (totalPatternsElement) {
-
         const totalPatterns =
             (typeof patternMemory === "object" &&
              patternMemory !== null)
@@ -24,83 +15,47 @@ function updateStats() {
             totalPatterns;
     }
 
-
-    // ------------------------------------
-    // AI Wins
-    // ------------------------------------
-
+    // Pure TensorFlow AI Wins
     const winsElement =
         document.getElementById("wins");
 
     if (winsElement) {
-
         winsElement.innerText =
-            Number(aiWins) || 0;
+            Number(tfAiWins) || 0;
     }
 
-
-    // ------------------------------------
-    // AI Losses
-    // ------------------------------------
-
+    // Pure TensorFlow AI Losses
     const lossesElement =
         document.getElementById("losses");
 
     if (lossesElement) {
-
         lossesElement.innerText =
-            Number(aiLosses) || 0;
+            Number(tfAiLosses) || 0;
     }
 
-
-    // ------------------------------------
-    // Accuracy
-    // ------------------------------------
-
+    // Pure TensorFlow AI Accuracy
     const accuracyElement =
         document.getElementById("accuracy");
 
     if (accuracyElement) {
 
         const wins =
-            Number(aiWins) || 0;
+            Number(tfAiWins) || 0;
 
         const losses =
-            Number(aiLosses) || 0;
+            Number(tfAiLosses) || 0;
 
-        const total =
-            wins + losses;
+        const total = wins + losses;
 
-        let accuracy = 0;
-
-        if (total > 0) {
-
-            accuracy =
-                Math.round(
-                    (wins / total) * 100
-                );
-
-        }
-
-        accuracy =
-            Math.max(
-                0,
-                Math.min(
-                    100,
-                    accuracy
-                )
-            );
+        const accuracy =
+            total > 0
+                ? (wins / total) * 100
+                : 0;
 
         accuracyElement.innerText =
-            accuracy + "%";
+            accuracy.toFixed(2) + "%";
     }
-
 }
-
-
-// ========================================
-// ADD AI HISTORY ITEM
-// ========================================
 
 function addHistory(text) {
 
