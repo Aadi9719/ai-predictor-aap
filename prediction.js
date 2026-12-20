@@ -1020,7 +1020,6 @@ alert(
             number + " = " + count
     ).join("\n")
 );
-    return false;
     
     const success = await trainAIModel(
     dataset.trainInputs,
