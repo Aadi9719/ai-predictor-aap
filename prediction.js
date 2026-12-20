@@ -1043,25 +1043,20 @@ if (success) {
 
 }
 
-// Candidate reject hua ho tab bhi
-// current safe model ka Test Evaluation chalega.
+    // Test set is kept untouched during retraining.
+// Model selection uses validation data only.
 
 if (!aiModel) {
-    alert("TEST EVALUATION FAILED: AI Model unavailable.");
+    alert("MODEL ERROR: AI Model unavailable.");
     return false;
 }
 
-const testResult = await evaluateAIModelOnTestSet(
-    dataset.testInputs,
-    dataset.testTargets,
-    trainingBaseline.majorityNumber
+console.log(
+    "MODEL SAVE STATUS: " +
+    (success ? "NEW CANDIDATE SAVED" : "PREVIOUS MODEL KEPT")
 );
 
-if (!testResult) {
-    alert("TEST EVALUATION FAILED.");
-} else {
-    alert("CURRENT MODEL TEST EVALUATION COMPLETED.");
-}
+return success;
     
          console.log(
             "AI model weights updated successfully."
