@@ -815,11 +815,13 @@ alert(
 
         candidateModel = null;
 
-        alert(
-            "CANDIDATE ACCEPTED\n\n" +
-            "Validation loss improved.\n" +
-            "New model selected."
-        );
+  alert(
+    "CANDIDATE ACCEPTED\n\n" +
+    "Validation accuracy improved.\n" +
+    "Validation loss: " +
+    candidateValidation.loss.toFixed(4) +
+    "\nNew model selected."
+);
 
         return true;
 
