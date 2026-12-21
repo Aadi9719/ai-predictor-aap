@@ -1100,6 +1100,19 @@ async function saveAIModel() {
         const outputShape =
             candidateModel.outputs[0].shape;
 
+        const inputShape =
+    candidateModel.inputs[0].shape;
+
+if (
+    !Array.isArray(inputShape) ||
+    inputShape.length !== 2 ||
+    inputShape[1] !== 5
+) {
+    throw new Error(
+        "Model must have 5 input features."
+    );
+}
+        
         if (
             !Array.isArray(outputShape) ||
             outputShape.length !== 2 ||
