@@ -1345,7 +1345,7 @@ if (localStorage.getItem(finalBaselineKey) === null) {
 }
 
 // ========================================
-// PHASE 3 — AUTO LOAD MODEL
+// SAFE MODEL AUTO LOAD
 // ========================================
 
 document.addEventListener("DOMContentLoaded", async function () {
@@ -1354,39 +1354,47 @@ document.addEventListener("DOMContentLoaded", async function () {
         updateAIMemoryStats();
     }
 
+    alert("LOADING SAVED AI MODEL...");
+
     const loaded = await loadAIModel();
 
     alert(
-        "MODEL LOAD RESULT:\n\n" +
-        "loaded = " + loaded
+        "MODEL LOAD RESULT\n\n" +
+        "Loaded = " + loaded +
+        "\nModel Available = " +
+        (aiModel ? "YES" : "NO")
     );
 
-    await auditFixedFinalTestSetup();
-    await evaluateFixedFinalTest();
-    
-    if (loaded) {
-        console.log("Saved AI model restored ✅");
-    } else {
-        console.log("No saved AI model found.");
-    }
+    if (loaded && aiModel) {
 
-    // Automatically retrain whether or not a saved model loaded
-    alert("AUTOMATIC RETRAINING START");
+        const inputShape =
+            aiModel.inputs[0].shape;
 
-    try {
-        const trained = await retrainAIModel();
+        const outputShape =
+            aiModel.outputs[0].shape;
 
-        if (trained === true) {
-            console.log("AI model retrained and saved ✅");
-        } else {
-            console.warn("AI model training failed or did not return true.");
+        if (
+            inputShape[1] !== 5 ||
+            outputShape[1] !== 10
+        ) {
+            alert("MODEL SHAPE ERROR");
+            aiModel.dispose();
+            aiModel = null;
+            return;
         }
-    } catch (error) {
-        console.error("Automatic retraining error:", error);
 
         alert(
-            "AUTOMATIC RETRAINING ERROR:\n\n" +
-            error.message
+            "AI MODEL READY\n\n" +
+            "Input Features = 5\n" +
+            "Output Classes = 10\n" +
+            "Saved Model Loaded Successfully."
+        );
+
+    } else {
+
+        alert(
+            "AI MODEL NOT AVAILABLE\n\n" +
+            "Saved model could not be loaded."
         );
     }
 
