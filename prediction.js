@@ -928,10 +928,28 @@ if (
     return false;
 }
 
+// STEP 1: DATASET VALIDATION FIRST
+
+if (
+    !dataset ||
+    !dataset.ready ||
+    !Array.isArray(dataset.trainInputs) ||
+    !Array.isArray(dataset.trainTargets) ||
+    !Array.isArray(dataset.validationInputs) ||
+    !Array.isArray(dataset.validationTargets) ||
+    dataset.trainInputs.length < 20 ||
+    dataset.trainInputs.length !== dataset.trainTargets.length ||
+    dataset.validationInputs.length === 0 ||
+    dataset.validationInputs.length !== dataset.validationTargets.length
+) {
+    alert("RETRAINING STOPPED: INVALID DATASET");
+    return false;
+}
+
+// STEP 2: TRAINING BASELINE
+
 const trainingBaseline =
-    getMajorityClassBaseline(
-        dataset.trainTargets
-    );
+    getMajorityClassBaseline(dataset.trainTargets);
 
 if (!trainingBaseline) {
     alert("TRAINING BASELINE FAILED");
@@ -946,55 +964,17 @@ const validationBaselineCorrect =
     ).length;
 
 const validationBaselineAccuracy =
-    (
-        validationBaselineCorrect /
-        dataset.validationTargets.length
-    ) * 100;
+    validationBaselineCorrect /
+    dataset.validationTargets.length * 100;
 
 alert(
     "VALIDATION BASELINE\n\n" +
-    "Training Majority Number = " +
+    "Majority Number = " +
     trainingBaseline.majorityNumber +
-    "\nCorrect = " +
-    validationBaselineCorrect +
-    "\nTotal = " +
-    dataset.validationTargets.length +
     "\nAccuracy = " +
     validationBaselineAccuracy.toFixed(2) +
     "%"
 );
-    
-    alert(
-    "DATASET CHECK\n\n" +
-    "ready = " +
-    (dataset ? dataset.ready : "NO DATASET") +
-    "\n" +
-    "train = " +
-    (dataset && dataset.trainInputs
-        ? dataset.trainInputs.length
-        : "N/A") +
-    "\n" +
-    "validation = " +
-    (dataset && dataset.validationInputs
-        ? dataset.validationInputs.length
-        : "N/A") +
-    "\n" +
-    "test = " +
-    (dataset && dataset.testInputs
-        ? dataset.testInputs.length
-        : "N/A")
-);
-    
-    if (
-        !dataset ||
-        !dataset.ready ||
-        dataset.trainInputs.length < 20
-    ) {
-        console.warn(
-            "Retraining skipped: not enough data."
-        );
-        return false;
-    }
 
     alert(
     "SENDING TO TRAIN MODEL\n\n" +
