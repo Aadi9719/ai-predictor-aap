@@ -599,6 +599,28 @@ function getValidationConfusionMatrix(model) {
             metrics: ["accuracy"]
         });
 
+    // WARM START: USE PREVIOUS MODEL WEIGHTS
+
+if (previousModel) {
+
+    const previousWeights =
+        previousModel.getWeights();
+
+    if (previousWeights.length !==
+        candidateModel.getWeights().length) {
+        throw new Error(
+            "Previous model architecture mismatch."
+        );
+    }
+
+    candidateModel.setWeights(previousWeights);
+
+    alert(
+        "WARM START SUCCESS\n\n" +
+        "Candidate initialized with previous AI weights."
+    );
+}
+
         // STEP 2: CREATE TENSORS
 
         xs = tf.tensor2d(
