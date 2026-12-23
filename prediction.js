@@ -1570,6 +1570,67 @@ async function createForwardTestSnapshot() {
     }
 }
 
+function freezeForwardTestBaseline() {
+
+    const baselineKey = "forwardTestBaselineNumber";
+
+    if (window.__forwardTestLocked !== true) {
+        alert("ERROR: MODEL SNAPSHOT NOT LOCKED");
+        return false;
+    }
+
+    const records = JSON.parse(
+        localStorage.getItem("forwardTestResults") || "[]"
+    );
+
+    if (!Array.isArray(records) || records.length !== 0) {
+        alert("ERROR: FORWARD TEST ALREADY STARTED");
+        return false;
+    }
+
+    if (localStorage.getItem(baselineKey) !== null) {
+        alert("BASELINE ALREADY FROZEN. NOT CHANGED.");
+        return false;
+    }
+
+    const dataset = buildMLTrainValidationTestSet();
+
+    if (
+        !dataset ||
+        !dataset.ready ||
+        !Array.isArray(dataset.trainTargets) ||
+        dataset.trainTargets.length === 0
+    ) {
+        alert("ERROR: TRAINING TARGETS NOT AVAILABLE");
+        return false;
+    }
+
+    const baseline =
+        getMajorityClassBaseline(dataset.trainTargets);
+
+    if (
+        !baseline ||
+        !Number.isInteger(Number(baseline.majorityNumber)) ||
+        Number(baseline.majorityNumber) < 0 ||
+        Number(baseline.majorityNumber) > 9
+    ) {
+        alert("ERROR: INVALID MAJORITY BASELINE");
+        return false;
+    }
+
+    localStorage.setItem(
+        baselineKey,
+        String(baseline.majorityNumber)
+    );
+
+    alert(
+        "FORWARD TEST BASELINE FROZEN\n\n" +
+        "Baseline Number = " + baseline.majorityNumber
+    );
+
+    return true;
+}
+
 async function getTensorFlowDemoPrediction(input) {
 
     if (
