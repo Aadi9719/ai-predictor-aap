@@ -1493,6 +1493,83 @@ function recordForwardTestOutcome(
     }
 }
 
+async function createForwardTestSnapshot() {
+
+    const snapshotPath =
+        "localstorage://phase3-ai-forward-test-model-v1";
+
+    if (
+        typeof tf === "undefined" ||
+        !aiModel
+    ) {
+        alert("FORWARD TEST ERROR: AI MODEL NOT AVAILABLE");
+        return false;
+    }
+
+    if (window.__forwardTestLocked === true) {
+        alert("FORWARD TEST MODEL ALREADY LOCKED");
+        return false;
+    }
+
+    const records = JSON.parse(
+        localStorage.getItem("forwardTestResults") || "[]"
+    );
+
+    if (!Array.isArray(records) || records.length !== 0) {
+        alert("FORWARD TEST ALREADY STARTED. SNAPSHOT BLOCKED.");
+        return false;
+    }
+
+    try {
+
+        const inputShape = aiModel.inputs[0].shape;
+        const outputShape = aiModel.outputs[0].shape;
+
+        if (
+            inputShape[1] !== 5 ||
+            outputShape[1] !== 10
+        ) {
+            alert("MODEL SHAPE INVALID");
+            return false;
+        }
+
+        const models = await tf.io.listModels();
+
+        if (models[snapshotPath]) {
+            alert("SNAPSHOT ALREADY EXISTS. NOT OVERWRITING.");
+            return false;
+        }
+
+        await aiModel.save(snapshotPath);
+
+        window.__forwardTestLocked = true;
+
+        localStorage.setItem(
+            "forwardTestSnapshotCreated",
+            "true"
+        );
+
+        alert(
+            "FORWARD TEST MODEL FROZEN\n\n" +
+            "Input = 5\n" +
+            "Output = 10\n" +
+            "Training Lock = ON"
+        );
+
+        return true;
+
+    } catch (error) {
+
+        window.__forwardTestLocked = false;
+
+        alert(
+            "SNAPSHOT ERROR\n\n" + error.message
+        );
+
+        return false;
+    }
+}
+
 async function getTensorFlowDemoPrediction(input) {
 
     if (
