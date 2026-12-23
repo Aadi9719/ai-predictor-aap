@@ -1403,6 +1403,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 const FORWARD_TEST_KEY = "forwardTestResults";
 const FORWARD_TEST_LIMIT = 500;
 
+
 function recordForwardTestOutcome(
     input,
     prediction,
@@ -1422,33 +1423,49 @@ function recordForwardTestOutcome(
             return false;
         }
 
-        if (
-            !Array.isArray(input) ||
-            input.length !== 5 ||
-            !input.every(
-                n => Number.isInteger(Number(n)) &&
-                     Number(n) >= 0 &&
-                     Number(n) <= 9
-            ) ||
-            !Number.isInteger(Number(prediction)) ||
-            Number(prediction) < 0 ||
-            Number(prediction) > 9 ||
-            !Number.isInteger(Number(actual)) ||
-            Number(actual) < 0 ||
-            Number(actual) > 9 ||
-            !Number.isFinite(Number(confidence))
-        ) {
+        const validInput =
+            Array.isArray(input) &&
+            input.length === 5 &&
+            input.every(n =>
+                Number.isInteger(Number(n)) &&
+                Number(n) >= 0 &&
+                Number(n) <= 9
+            );
+
+        const validActual =
+            Number.isInteger(Number(actual)) &&
+            Number(actual) >= 0 &&
+            Number(actual) <= 9;
+
+        const hasPrediction =
+            prediction !== null &&
+            prediction !== undefined;
+
+        const validPrediction =
+            !hasPrediction ||
+            (
+                Number.isInteger(Number(prediction)) &&
+                Number(prediction) >= 0 &&
+                Number(prediction) <= 9
+            );
+
+        if (!validInput || !validActual || !validPrediction) {
             throw new Error("Invalid forward test record.");
         }
 
-        values.push({
+        const record = {
             input: input.map(Number),
-            prediction: Number(prediction),
+            prediction: hasPrediction ? Number(prediction) : null,
             actual: Number(actual),
-            confidence: Number(confidence),
-            correct: Number(prediction) === Number(actual),
+            confidence: hasPrediction ? Number(confidence) : 0,
+            status: hasPrediction ? "PREDICTED" : "NO_PREDICTION",
+            correct: hasPrediction
+                ? Number(prediction) === Number(actual)
+                : null,
             timestamp: Date.now()
-        });
+        };
+
+        values.push(record);
 
         localStorage.setItem(
             FORWARD_TEST_KEY,
