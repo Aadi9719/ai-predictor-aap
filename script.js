@@ -593,42 +593,77 @@ ${confidence < 60 ? "LOW CONFIDENCE" : "MODEL CONFIDENCE ≥ 60%"}
                         return;
                     }
 
-                    // =================================
-                    // FREEZE PREDICTION DATA
-                    // =================================
+        // =================================
+// FREEZE PREDICTION DATA
+// =================================
 
-                    const prediction =
-                        Number(
-                            pendingPrediction
-                        );
+const predictionInput = [...pendingInput];
 
-                    if (
-    !Number.isInteger(prediction) ||
-    prediction < 0 ||
-    prediction > 9
-) {
-    alert("Invalid pending prediction!");
+const hasPrediction =
+    pendingPrediction !== null &&
+    pendingPrediction !== undefined;
+
+let prediction = null;
+
+if (hasPrediction) {
+
+    prediction = Number(pendingPrediction);
+
+    if (
+        !Number.isInteger(prediction) ||
+        prediction < 0 ||
+        prediction > 9
+    ) {
+        alert("Invalid pending prediction!");
+        return;
+    }
+}
+
+const currentPattern =
+    predictionInput.join("-");
+
+// =================================
+// NO PREDICTION — FORWARD TEST
+// =================================
+
+if (!hasPrediction) {
+
+    const saved = saveActualResult(actualResult);
+
+    if (!saved) {
+        alert("Actual result save nahi hua.");
+        return;
+    }
+
+    const forwardSaved =
+        recordForwardTestOutcome(
+            predictionInput,
+            null,
+            actualResult,
+            0
+        );
+
+    if (!forwardSaved) {
+        alert("NO PREDICTION record save failed.");
+    }
+
+    pendingPrediction = null;
+    pendingInput = null;
+    nextPrediction = null;
+
+    alert(
+        "NO PREDICTION ROUND SAVED\n\n" +
+        "Actual Result = " + actualResult
+    );
+
+    if (typeof updateStats === "function") {
+        updateStats();
+    }
+
     return;
-                    }
+}
 
-                    if (
-    !Array.isArray(pendingInput) ||
-    pendingInput.length !== 5 ||
-    pendingInput.some(n =>
-        !Number.isInteger(Number(n)) ||
-        Number(n) < 0 ||
-        Number(n) > 9
-    )
-) {
-    alert("Invalid frozen prediction input!");
-    return;
-                    }
-
-                    const predictionInput =
-                        [...pendingInput];
-
-                    const isWin =
-                        prediction === actualResult;
+const isWin = prediction === actualResult;
 
                     const currentPattern =
                         predictionInput.join("-");
