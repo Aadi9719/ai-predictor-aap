@@ -363,6 +363,19 @@ async function trainAIModel(
     testTargets = null
 ) {
 
+    // FORWARD TEST MODEL PROTECTION
+
+if (window.__forwardTestLocked === true) {
+
+    alert(
+        "TRAINING BLOCKED\n\n" +
+        "Forward Test is running.\n" +
+        "Model weights are frozen."
+    );
+
+    return false;
+}
+
     alert("TRAIN AI MODEL VERSION 3");
 
     if (
