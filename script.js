@@ -667,9 +667,6 @@ if (!hasPrediction) {
 
 const isWin = prediction === actualResult;
 
-                    const currentPattern =
-                        predictionInput.join("-");
-
         // SAVE ACTUAL RESULT — ONLY ONCE
 
 if (typeof saveActualResult === "function") {
