@@ -1400,6 +1400,69 @@ document.addEventListener("DOMContentLoaded", async function () {
 
 });
 
+const FORWARD_TEST_KEY = "forwardTestResults";
+const FORWARD_TEST_LIMIT = 500;
+
+function recordForwardTestOutcome(
+    input,
+    prediction,
+    actual,
+    confidence
+) {
+    try {
+        const values = JSON.parse(
+            localStorage.getItem(FORWARD_TEST_KEY) || "[]"
+        );
+
+        if (!Array.isArray(values)) {
+            throw new Error("Invalid forward test storage.");
+        }
+
+        if (values.length >= FORWARD_TEST_LIMIT) {
+            return false;
+        }
+
+        if (
+            !Array.isArray(input) ||
+            input.length !== 5 ||
+            !input.every(
+                n => Number.isInteger(Number(n)) &&
+                     Number(n) >= 0 &&
+                     Number(n) <= 9
+            ) ||
+            !Number.isInteger(Number(prediction)) ||
+            Number(prediction) < 0 ||
+            Number(prediction) > 9 ||
+            !Number.isInteger(Number(actual)) ||
+            Number(actual) < 0 ||
+            Number(actual) > 9 ||
+            !Number.isFinite(Number(confidence))
+        ) {
+            throw new Error("Invalid forward test record.");
+        }
+
+        values.push({
+            input: input.map(Number),
+            prediction: Number(prediction),
+            actual: Number(actual),
+            confidence: Number(confidence),
+            correct: Number(prediction) === Number(actual),
+            timestamp: Date.now()
+        });
+
+        localStorage.setItem(
+            FORWARD_TEST_KEY,
+            JSON.stringify(values)
+        );
+
+        return true;
+
+    } catch (error) {
+        console.error("Forward Test Error:", error);
+        return false;
+    }
+}
+
 async function getTensorFlowDemoPrediction(input) {
 
     if (
