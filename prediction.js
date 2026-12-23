@@ -1403,6 +1403,55 @@ document.addEventListener("DOMContentLoaded", async function () {
             "Saved Model Loaded Successfully."
         );
 
+        // =================================
+        // FORWARD TEST PREPARATION
+        // =================================
+
+        if (
+            localStorage.getItem(
+                "forwardTestPreparationComplete"
+            ) === "true"
+        ) {
+
+            window.__forwardTestLocked = true;
+
+            alert("FORWARD TEST ALREADY PREPARED");
+
+        } else {
+
+            const snapshotReady =
+                await createForwardTestSnapshot();
+
+            if (!snapshotReady) {
+                alert("STOP: SNAPSHOT NOT CREATED");
+                return;
+            }
+
+            const baselineReady =
+                freezeForwardTestBaseline();
+
+            if (!baselineReady) {
+                alert("STOP: BASELINE NOT FROZEN");
+                return;
+            }
+
+            localStorage.setItem(
+                "forwardTestPreparationComplete",
+                "true"
+            );
+
+            alert(
+                "FORWARD TEST PREPARATION COMPLETE\n\n" +
+                "Snapshot = SAVED\n" +
+                "Training Lock = ON\n" +
+                "Baseline = " +
+                localStorage.getItem(
+                    "forwardTestBaselineNumber"
+                ) +
+                "\n\n500 Test NOT STARTED"
+            );
+        }
+
     } else {
 
         alert(
