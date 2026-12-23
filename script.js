@@ -542,24 +542,6 @@ ${confidence < 60 ? "LOW CONFIDENCE" : "MODEL CONFIDENCE ≥ 60%"}
                         "Check Result started"
                     );
 
-
-                    // =================================
-                    // CHECK PENDING PREDICTION
-                    // =================================
-
-                    if (
-                        pendingPrediction === null ||
-                        pendingPrediction === undefined
-                    ) {
-
-                        alert(
-                            "Pehle Analyze AI dabao, phir Check Result dabao."
-                        );
-
-                        return;
-                    }
-
-
         if (
     !Array.isArray(pendingInput) ||
     pendingInput.length !== 5 ||
