@@ -649,6 +649,24 @@ if (!hasPrediction) {
         alert("NO PREDICTION record save failed.");
     }
 
+const newInputValues = [
+    actualResult,
+    predictionInput[0],
+    predictionInput[1],
+    predictionInput[2],
+    predictionInput[3]
+];
+
+const inputIds = ["n1", "n2", "n3", "n4", "n5"];
+
+inputIds.forEach(function(id, index) {
+    const element = document.getElementById(id);
+
+    if (element) {
+        element.value = newInputValues[index];
+    }
+});
+
     pendingPrediction = null;
     pendingInput = null;
     nextPrediction = null;
