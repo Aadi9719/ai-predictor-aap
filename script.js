@@ -186,7 +186,9 @@ if (
 ) {
 
     pendingPrediction = null;
-    pendingInput = null;
+
+// Forward Test ke liye input safe rakho
+// pendingInput ko null mat karo
 
     if (typeof nextPrediction !== "undefined") {
         nextPrediction = null;
