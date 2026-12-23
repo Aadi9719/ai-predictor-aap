@@ -662,6 +662,32 @@ if (typeof saveActualResult === "function") {
         return;
     }
 
+    // FORWARD TEST: SAVE AI PREDICTION RESULT
+
+const forwardSaved = recordForwardTestOutcome(
+    predictionInput,
+    prediction,
+    actualResult,
+    latestAIConfidence
+);
+
+if (!forwardSaved) {
+    alert(
+        "FORWARD TEST SAVE FAILED\n\n" +
+        "Actual result was saved, but test record failed."
+    );
+} else {
+    const forwardRecords = JSON.parse(
+        localStorage.getItem(FORWARD_TEST_KEY) || "[]"
+    );
+
+    alert(
+        "FORWARD TEST SAVED\n\n" +
+        "Progress = " +
+        forwardRecords.length + "/500"
+    );
+}
+
 } else {
 
     console.error("saveActualResult function missing!");
