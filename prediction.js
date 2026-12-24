@@ -204,7 +204,7 @@ if (
 
         alert("REACHED BEFORE aiModel.predict");
         
-        prediction = aiModel.predict(tensor);
+        prediction = forwardTestModel.predict(tensor);
 
 if (!prediction || typeof prediction.data !== "function") {
     throw new Error("AI prediction tensor nahi mila.");
