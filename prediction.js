@@ -1453,6 +1453,43 @@ document.addEventListener("DOMContentLoaded", async function () {
             );
         }
 
+        // LOAD FROZEN FORWARD TEST MODEL
+
+try {
+
+    const snapshotPath =
+        "localstorage://phase3-ai-forward-test-model-v1";
+
+    const snapshotModels =
+        await tf.io.listModels();
+
+    if (!snapshotModels[snapshotPath]) {
+        alert("ERROR: FROZEN SNAPSHOT NOT FOUND");
+        return;
+    }
+
+    forwardTestModel =
+        await tf.loadLayersModel(snapshotPath);
+
+    if (
+        forwardTestModel.inputs[0].shape[1] !== 5 ||
+        forwardTestModel.outputs[0].shape[1] !== 10
+    ) {
+        forwardTestModel.dispose();
+        forwardTestModel = null;
+
+        alert("ERROR: FROZEN MODEL SHAPE INVALID");
+        return;
+    }
+
+    alert("FROZEN FORWARD TEST MODEL LOADED SUCCESSFULLY");
+
+} catch (error) {
+
+    alert("FROZEN MODEL LOAD ERROR: " + error.message);
+    return;
+}
+
     } else {
 
         alert(
