@@ -954,6 +954,19 @@ function getMajorityClassBaseline(targets) {
 
 async function retrainAIModel() {
 
+    // FORWARD TEST PROTECTION
+
+    if (window.__forwardTestLocked === true) {
+
+        alert(
+            "RETRAINING BLOCKED\n\n" +
+            "Forward Test is active.\n" +
+            "Model weights are frozen."
+        );
+
+        return false;
+    }
+
     alert("TEST: retrainAIModel STARTED");
     
     const dataset =
