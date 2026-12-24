@@ -353,6 +353,7 @@ finally {
     }
 
 let aiModel = null;
+let forwardTestModel = null;
 
 async function trainAIModel(
     inputs,
