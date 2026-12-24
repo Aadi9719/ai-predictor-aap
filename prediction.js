@@ -172,9 +172,13 @@ async function getRealAIPrediction(input) {
 
     try {
 
-        if (typeof aiModel === "undefined" || !aiModel) {
+    if (
+    typeof forwardTestModel === "undefined" ||
+    !forwardTestModel
+) {
+    alert("FROZEN FORWARD TEST MODEL NOT AVAILABLE");
     return null;
-        }
+    }
 
         if (
             !Array.isArray(input) ||
