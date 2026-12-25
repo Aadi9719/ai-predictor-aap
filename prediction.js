@@ -1597,6 +1597,27 @@ function recordForwardTestOutcome(
     }
 }
 
+function recordForwardTestOutcome(...) {
+
+    // पूरा पुराना code
+
+} // ← इसके ठीक नीचे जोड़ना है
+
+
+const forwardRecords = JSON.parse(
+    localStorage.getItem("forwardTestResults") || "[]"
+);
+
+alert(
+    "FORWARD TEST AUDIT\n\n" +
+    "Total Records = " + forwardRecords.length +
+    "/500\n\n" +
+    "Predicted = " +
+    forwardRecords.filter(r => r.status === "PREDICTED").length +
+    "\nNo Prediction = " +
+    forwardRecords.filter(r => r.status === "NO_PREDICTION").length
+);
+
 async function createForwardTestSnapshot() {
 
     const snapshotPath =
