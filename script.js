@@ -646,7 +646,20 @@ if (!hasPrediction) {
         );
 
     if (!forwardSaved) {
-        alert("NO PREDICTION record save failed.");
+
+    alert("NO PREDICTION RECORD SAVE FAILED");
+
+} else {
+
+    const records = JSON.parse(
+        localStorage.getItem(FORWARD_TEST_KEY) || "[]"
+    );
+
+    alert(
+        "FORWARD TEST SAVED\n\n" +
+        "Status = NO PREDICTION\n" +
+        "Progress = " + records.length + "/500"
+    );
     }
 
 const newInputValues = [
