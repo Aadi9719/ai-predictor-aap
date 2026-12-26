@@ -1597,13 +1597,6 @@ function recordForwardTestOutcome(
     }
 }
 
-function recordForwardTestOutcome(...) {
-
-    // पूरा पुराना code
-
-} // ← इसके ठीक नीचे जोड़ना है
-
-
 const forwardRecords = JSON.parse(
     localStorage.getItem("forwardTestResults") || "[]"
 );
