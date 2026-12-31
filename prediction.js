@@ -1602,27 +1602,81 @@ const forwardRecords = JSON.parse(
 );
 
 const predictedRecords = forwardRecords.filter(
-    r => r.status === "PREDICTED"
+    r =>
+        r.status === "PREDICTED" &&
+        Number.isInteger(Number(r.prediction)) &&
+        Number.isInteger(Number(r.actual))
 );
 
-const noPredictionRecords = forwardRecords.filter(
+const noPrediction = forwardRecords.filter(
     r => r.status === "NO_PREDICTION"
-);
-
-const correctPredictions = predictedRecords.filter(
-    r => r.correct === true
 ).length;
 
-const wrongPredictions = predictedRecords.filter(
-    r => r.correct === false
+const correct = predictedRecords.filter(
+    r => Number(r.prediction) === Number(r.actual)
 ).length;
 
-const aiAccuracy = predictedRecords.length > 0
-    ? (correctPredictions / predictedRecords.length) * 100
+const wrong = predictedRecords.length - correct;
+
+const accuracy = predictedRecords.length
+    ? correct / predictedRecords.length * 100
     : 0;
 
-const predictionCoverage =
-    (predictedRecords.length / forwardRecords.length) * 100;
+const coverage = forwardRecords.length
+    ? predictedRecords.length / forwardRecords.length * 100
+    : 0;
+
+// CONFUSION MATRIX: Actual = Rows, Predicted = Columns
+
+const matrix = Array.from(
+    { length: 10 },
+    () => Array(10).fill(0)
+);
+
+const predictedCounts = Array(10).fill(0);
+const predictedCorrect = Array(10).fill(0);
+
+predictedRecords.forEach(r => {
+
+    const actual = Number(r.actual);
+    const prediction = Number(r.prediction);
+
+    matrix[actual][prediction]++;
+    predictedCounts[prediction]++;
+
+    if (actual === prediction) {
+        predictedCorrect[prediction]++;
+    }
+});
+
+let matrixText =
+    "ACTUAL ↓ / PREDICTED →\n" +
+    "     0 1 2 3 4 5 6 7 8 9\n";
+
+for (let i = 0; i < 10; i++) {
+
+    matrixText +=
+        i + " | " +
+        matrix[i].join(" ") +
+        "\n";
+}
+
+// DIGIT-WISE PREDICTION ANALYSIS
+
+let digitText = "";
+
+for (let i = 0; i < 10; i++) {
+
+    if (predictedCounts[i] > 0) {
+
+        digitText +=
+            "\nDigit " + i +
+            ": Predicted " + predictedCounts[i] +
+            ", Correct " + predictedCorrect[i] +
+            ", Wrong " +
+            (predictedCounts[i] - predictedCorrect[i]);
+    }
+}
 
 const baselineNumber = Number(
     localStorage.getItem("forwardTestBaselineNumber")
@@ -1632,32 +1686,42 @@ const baselineCorrect = forwardRecords.filter(
     r => Number(r.actual) === baselineNumber
 ).length;
 
-const baselineAccuracy = forwardRecords.length > 0
-    ? (baselineCorrect / forwardRecords.length) * 100
-    : 0;
-
-const baselineCorrectOnPredicted = predictedRecords.filter(
+const baselineOnPredicted = predictedRecords.filter(
     r => Number(r.actual) === baselineNumber
 ).length;
 
-const baselineAccuracyOnPredicted = predictedRecords.length > 0
-    ? (baselineCorrectOnPredicted / predictedRecords.length) * 100
+const baselineAccuracy = forwardRecords.length
+    ? baselineCorrect / forwardRecords.length * 100
+    : 0;
+
+const baselinePredictedAccuracy = predictedRecords.length
+    ? baselineOnPredicted / predictedRecords.length * 100
     : 0;
 
 alert(
     "FINAL FORWARD TEST AUDIT\n\n" +
-    "Total Records = " + forwardRecords.length + "/500\n\n" +
+    "Total = " + forwardRecords.length + "/500\n" +
     "Predicted = " + predictedRecords.length +
-    "\nNo Prediction = " + noPredictionRecords.length +
-    "\n\nAI Correct = " + correctPredictions +
-    "\nAI Wrong = " + wrongPredictions +
-    "\nAI Accuracy = " + aiAccuracy.toFixed(2) + "%" +
-    "\nPrediction Coverage = " + predictionCoverage.toFixed(2) +
-    "%\n\nBaseline Number = " + baselineNumber +
-    "\nBaseline Correct = " + baselineCorrect +
-    "\nBaseline Accuracy = " + baselineAccuracy.toFixed(2) +
-    "%\n\nBaseline Accuracy on AI Predicted Rounds = " +
-    baselineAccuracyOnPredicted.toFixed(2) + "%"
+    "\nNO PREDICTION = " + noPrediction +
+    "\nCorrect = " + correct +
+    "\nWrong = " + wrong +
+    "\nAI Accuracy = " + accuracy.toFixed(2) + "%" +
+    "\nCoverage = " + coverage.toFixed(2) + "%" +
+    "\n\nBaseline Number = " + baselineNumber +
+    "\nBaseline Accuracy = " +
+    baselineAccuracy.toFixed(2) + "%" +
+    "\nBaseline on Predicted Rounds = " +
+    baselinePredictedAccuracy.toFixed(2) + "%"
+);
+
+alert(
+    "CONFUSION MATRIX\n\n" +
+    matrixText
+);
+
+alert(
+    "DIGIT-WISE ERROR ANALYSIS\n\n" +
+    digitText
 );
 
 async function createForwardTestSnapshot() {
