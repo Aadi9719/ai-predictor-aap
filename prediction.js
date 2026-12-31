@@ -1598,17 +1598,66 @@ function recordForwardTestOutcome(
 }
 
 const forwardRecords = JSON.parse(
-    localStorage.getItem("forwardTestResults") || "[]"
+    localStorage.getItem(FORWARD_TEST_KEY) || "[]"
 );
 
+const predictedRecords = forwardRecords.filter(
+    r => r.status === "PREDICTED"
+);
+
+const noPredictionRecords = forwardRecords.filter(
+    r => r.status === "NO_PREDICTION"
+);
+
+const correctPredictions = predictedRecords.filter(
+    r => r.correct === true
+).length;
+
+const wrongPredictions = predictedRecords.filter(
+    r => r.correct === false
+).length;
+
+const aiAccuracy = predictedRecords.length > 0
+    ? (correctPredictions / predictedRecords.length) * 100
+    : 0;
+
+const predictionCoverage =
+    (predictedRecords.length / forwardRecords.length) * 100;
+
+const baselineNumber = Number(
+    localStorage.getItem("forwardTestBaselineNumber")
+);
+
+const baselineCorrect = forwardRecords.filter(
+    r => Number(r.actual) === baselineNumber
+).length;
+
+const baselineAccuracy = forwardRecords.length > 0
+    ? (baselineCorrect / forwardRecords.length) * 100
+    : 0;
+
+const baselineCorrectOnPredicted = predictedRecords.filter(
+    r => Number(r.actual) === baselineNumber
+).length;
+
+const baselineAccuracyOnPredicted = predictedRecords.length > 0
+    ? (baselineCorrectOnPredicted / predictedRecords.length) * 100
+    : 0;
+
 alert(
-    "FORWARD TEST AUDIT\n\n" +
-    "Total Records = " + forwardRecords.length +
-    "/500\n\n" +
-    "Predicted = " +
-    forwardRecords.filter(r => r.status === "PREDICTED").length +
-    "\nNo Prediction = " +
-    forwardRecords.filter(r => r.status === "NO_PREDICTION").length
+    "FINAL FORWARD TEST AUDIT\n\n" +
+    "Total Records = " + forwardRecords.length + "/500\n\n" +
+    "Predicted = " + predictedRecords.length +
+    "\nNo Prediction = " + noPredictionRecords.length +
+    "\n\nAI Correct = " + correctPredictions +
+    "\nAI Wrong = " + wrongPredictions +
+    "\nAI Accuracy = " + aiAccuracy.toFixed(2) + "%" +
+    "\nPrediction Coverage = " + predictionCoverage.toFixed(2) +
+    "%\n\nBaseline Number = " + baselineNumber +
+    "\nBaseline Correct = " + baselineCorrect +
+    "\nBaseline Accuracy = " + baselineAccuracy.toFixed(2) +
+    "%\n\nBaseline Accuracy on AI Predicted Rounds = " +
+    baselineAccuracyOnPredicted.toFixed(2) + "%"
 );
 
 async function createForwardTestSnapshot() {
